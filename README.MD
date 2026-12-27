@@ -38,15 +38,15 @@ sudo ufw enable
 ### Step 2: Reconnaissance & Traffic Simulation (Kali Linux)
 Performed an authorized service audit and simulated abnormal HTTP probing against common sensitive endpoints:
 ```bash
-nmap -sT -sV 192.168.56.10
+nmap -sT -sV 192.168.1.44
 ```
 ![Nmap Scan](Screenshots/02-nmap-scan.png)
 
 ### Step 3: Log Analysis & Threat Isolation (Ubuntu)
-Analyzed `/var/log/apache2/access.log` using `tail`, `grep`, and `awk` to identify the source IP generating `404` spikes:
+Analyzed `/var/log/apache2/access.log` using `head | tail`, `cat`, and `awk` to identify the source IP generating:
 ```bash
-sudo grep " 404 " /var/log/apache2/access.log
-sudo awk '$9 == 404 {print $1, $7}' /var/log/apache2/access.log | sort | uniq -c | sort -nr
+sudo cat /var/log/apache2/access.log
+sudo awk '{print $1}' /var/log/apache2/access.log | sort | uniq -c | sort -nr | head
 ```
 ![Log Analysis](Screenshots/03-log-analysis-01.png)
 ![Log Analysis](Screenshots/03-log-analysis-02.png)
@@ -54,16 +54,17 @@ sudo awk '$9 == 404 {print $1, $7}' /var/log/apache2/access.log | sort | uniq -c
 ### Step 4: Firewall Enforcement (Ubuntu)
 Blocked the hostile IP at the **top** of the UFW rule chain so it takes precedence over the `WWW` allow rule:
 ```bash
-sudo ufw insert 1 deny from 192.168.56.20 to any
+sudo ufw insert 1 deny from 192.168.1.40 to any
 sudo ufw status numbered
 ```
 ![UFW Block](Screenshots/04-ufw-block.png)
 
 ### Step 5: Availability Verification
-* **Attacker VM (`192.168.56.20`):** `curl --connect-timeout 5 http://192.168.56.10` → **Timed out**
-* **Legitimate Client (`192.168.56.30`):** `curl -I http://192.168.56.10` → **`HTTP/1.1 200 OK`**
+* **Attacker VM (`192.168.1.40`):** `curl --connect-timeout 5 http://192.168.1.44` → **Timed out**
+* **Legitimate Client (`192.168.50.1`):** `curl -I http://192.168.1.44` → **`HTTP/1.1 200 OK`**
 
-![Verification](Screenshots/05-verification.png)
+![Verification](Screenshots/05-verification-01.png)
+![Verification](Screenshots/05-verification-02.png)
 
 ---
 
