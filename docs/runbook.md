@@ -1,8 +1,8 @@
-\# Incident Response Runbook: Blocking Malicious HTTP Traffic on Apache2 (Debian)
+ Incident Response Runbook: Blocking Malicious HTTP Traffic on Apache2 (Debian)
 
 
 
-\## Scope
+ Scope
 
 \- \*\*Target Server:\*\* Debian Apache2 Web Server (`192.168.1.44`, ports `80/tcp`, `443/tcp`)
 
