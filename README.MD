@@ -13,11 +13,11 @@ An isolated multi-VM Linux lab simulating production web server support, HTTP lo
 
 | VM Role | OS | IP Address | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Web Server** | Ubuntu Server | `192.168.56.10` | Hosts Apache2 web service and enforces UFW rules |
-| **Attacker / Auditor** | Kali Linux | `192.168.56.20` | Runs Nmap service scans & simulated HTTP probing |
-| **Legitimate Client** | Ubuntu / Host | `192.168.56.30` | Verifies continuous web availability via `curl` |
+| **Web Server** | Ubuntu Server | `192.168.1.44` | Hosts Apache2 web service and enforces UFW rules |
+| **Attacker / Auditor** | Kali Linux | `192.168.1.40` | Runs Nmap service scans & simulated HTTP probing |
+| **Legitimate Client** | Ubuntu / Host | `192.168.50.1` | Verifies continuous web availability via `curl` |
 
-![Network Setup](screenshots/01-network-setup.png)
+![Network Setup](Screenshots/01-network-setup.png)
 
 ---
 
@@ -40,7 +40,7 @@ Performed an authorized service audit and simulated abnormal HTTP probing agains
 ```bash
 nmap -sT -sV 192.168.56.10
 ```
-![Nmap Scan](screenshots/02-nmap-scan.png)
+![Nmap Scan](Screenshots/02-nmap-scan.png)
 
 ### Step 3: Log Analysis & Threat Isolation (Ubuntu)
 Analyzed `/var/log/apache2/access.log` using `tail`, `grep`, and `awk` to identify the source IP generating `404` spikes:
@@ -48,7 +48,8 @@ Analyzed `/var/log/apache2/access.log` using `tail`, `grep`, and `awk` to identi
 sudo grep " 404 " /var/log/apache2/access.log
 sudo awk '$9 == 404 {print $1, $7}' /var/log/apache2/access.log | sort | uniq -c | sort -nr
 ```
-![Log Analysis](screenshots/03-log-analysis.png)
+![Log Analysis](Screenshots/03-log-analysis-01.png)
+![Log Analysis](Screenshots/03-log-analysis-02.png)
 
 ### Step 4: Firewall Enforcement (Ubuntu)
 Blocked the hostile IP at the **top** of the UFW rule chain so it takes precedence over the `WWW` allow rule:
@@ -56,13 +57,13 @@ Blocked the hostile IP at the **top** of the UFW rule chain so it takes preceden
 sudo ufw insert 1 deny from 192.168.56.20 to any
 sudo ufw status numbered
 ```
-![UFW Block](screenshots/04-ufw-block.png)
+![UFW Block](Screenshots/04-ufw-block.png)
 
 ### Step 5: Availability Verification
 * **Attacker VM (`192.168.56.20`):** `curl --connect-timeout 5 http://192.168.56.10` → **Timed out**
 * **Legitimate Client (`192.168.56.30`):** `curl -I http://192.168.56.10` → **`HTTP/1.1 200 OK`**
 
-![Verification](screenshots/05-verification.png)
+![Verification](Screenshots/05-verification.png)
 
 ---
 
