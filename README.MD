@@ -39,10 +39,6 @@ sudo ufw enable
 Performed an authorized service audit and simulated abnormal HTTP probing against common sensitive endpoints:
 ```bash
 nmap -sT -sV 192.168.56.10
-
-for path in admin login wp-admin .env config.php; do
-  curl -s -o /dev/null -w "%{http_code}\n" http://192.168.56.10/$path
-done
 ```
 ![Nmap Scan](screenshots/02-nmap-scan.png)
 
